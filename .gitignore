@@ -1,0 +1,13 @@
+node_modules/
+.next/
+frontend/next-env.d.ts
+*.tsbuildinfo
+backend/accreta
+*.json.tmp
+accreta.json
+.env
+.DS_Store
+*.keys
+*.snap
+~$*
+backups/

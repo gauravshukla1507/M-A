@@ -1,0 +1,8 @@
+{
+  "expected": [
+    {"id": "single-tenant hosting", "domain": "hosting", "keywords": ["tenant"]},
+    {"id": "Struts end of life", "domain": "architecture", "keywords": ["struts"]},
+    {"id": "unencrypted reporting database", "domain": "cyber", "keywords": ["encrypt"]},
+    {"id": "key-person risk on route engine", "domain": "engineering", "keywords": ["key-person"]}
+  ]
+}
