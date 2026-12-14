@@ -58,6 +58,10 @@ type State struct {
 	Notifications []*domain.Notification        `json:"notifications"`
 	Exports       []*domain.ExportGrant         `json:"exports"`
 	Certificates  []*domain.DeletionCertificate `json:"certificates"`
+
+	// Credentials holds PBKDF2 password hashes by user ID for AUTH_MODE=local.
+	// It lives beside Users, never inside domain.User, so no API response can carry it.
+	Credentials map[string]string `json:"credentials,omitempty"`
 }
 
 func NewState() *State {
@@ -66,6 +70,8 @@ func NewState() *State {
 		Deals:    map[string]*DealData{},
 		Counters: map[string]int{},
 		Raw:      map[string]string{},
+
+		Credentials: map[string]string{},
 	}
 }
 

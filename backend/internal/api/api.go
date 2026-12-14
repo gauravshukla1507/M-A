@@ -105,6 +105,7 @@ func (s *Server) Routes() http.Handler {
 	s.complianceRoutes(m)
 	s.wholeDealRoutes(m)
 	s.platformRoutes(m)
+	s.localAuthRoutes(m)
 
 	return s.middleware(m)
 }
@@ -146,7 +147,7 @@ func (s *Server) middleware(next http.Handler) http.Handler {
 // (SAML/OIDC) session with SCIM-provisioned users (FR-34).
 func (s *Server) userID(r *http.Request) string {
 	var id string
-	if s.Auth != nil && s.Auth.Mode == "oidc" {
+	if s.Auth != nil && s.Auth.SessionMode() {
 		sess, ok := s.Auth.SessionFrom(r)
 		if !ok {
 			return ""
@@ -195,6 +196,8 @@ func writeErr(w http.ResponseWriter, err error) {
 		code = 403
 	case errors.Is(err, agents.ErrConflict):
 		code = 409
+	case errors.Is(err, agents.ErrInvalid):
+		code = 400
 	}
 	writeJSON(w, code, map[string]string{"error": err.Error()})
 }
@@ -565,11 +568,20 @@ func (s *Server) patchMandate(w http.ResponseWriter, r *http.Request) {
 	var err error
 	s.S.Write(func(st *store.State) {
 		d := st.Deal(r.PathValue("id"))
-		if d == nil || d.Deal.Mandate == nil {
+		u := st.Users[s.userID(r)]
+		if d == nil || d.Deal.Mandate == nil || u == nil || (u.Role != domain.RoleAdmin && !contains(d.Deal.Members, u.ID)) {
 			err = agents.ErrNotFound
 			return
 		}
 		m := d.Deal.Mandate
+		detail := ""
+		if body.PriorityQuestions != nil {
+			before := len(m.PriorityQuestions)
+			if err = agents.EditQuestions(m, body.PriorityQuestions, d.Deal.Plan); err != nil {
+				return
+			}
+			detail = fmt.Sprintf("priority questions: %d → %d", before, len(m.PriorityQuestions))
+		}
 		if body.Objectives != nil {
 			m.Objectives = body.Objectives
 		}
@@ -587,8 +599,8 @@ func (s *Server) patchMandate(w http.ResponseWriter, r *http.Request) {
 		}
 		m.Version++
 		m.UpdatedAt = time.Now().UTC()
-		m.UpdatedBy = st.Users[s.userID(r)].Name
-		s.S.AuditLocked(st, m.UpdatedBy, "user", "mandate.edited", d.Deal.ID, fmt.Sprintf("mandate-v%d", m.Version), "")
+		m.UpdatedBy = u.Name
+		s.S.AuditLocked(st, m.UpdatedBy, "user", "mandate.edited", d.Deal.ID, fmt.Sprintf("mandate-v%d", m.Version), detail)
 		out = m
 	})
 	if err != nil {

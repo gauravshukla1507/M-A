@@ -117,7 +117,10 @@ type Mandate struct {
 	DealBreakers      []string   `json:"dealBreakers"`
 	Hypotheses        []string   `json:"hypotheses"`
 	PriorityQuestions []Question `json:"priorityQuestions"`
-	Playbook          string     `json:"playbook"`
+	// QuestionSeq is the highest Q-number ever issued on this mandate, so a
+	// removed question's ID is never given to a new question.
+	QuestionSeq int    `json:"questionSeq,omitempty"`
+	Playbook    string `json:"playbook"`
 	// AssumedSynergy is the run-rate technology cost synergy assumed in the thesis ($M).
 	AssumedSynergy  float64   `json:"assumedSynergy"`
 	ApprovedRegions []string  `json:"approvedRegions"`

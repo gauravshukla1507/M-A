@@ -14,7 +14,8 @@
 //	ANTHROPIC_API_KEY    optional: route mandate parsing and Deal Q&A to a hosted model
 //	ACCRETA_MODEL        optional model override (default claude-sonnet-5-5)
 //	ACCRETA_MASTER_KEY   32-byte hex/base64 master key: per-deal envelope encryption of snapshots
-//	AUTH_MODE            demo (persona switcher, local evaluation only) | oidc
+//	AUTH_MODE            demo (persona switcher, local evaluation only) | local (email + password) | oidc
+//	ACCRETA_SEED_PASSWORD  AUTH_MODE=local: initial password for users that have none (otherwise random, printed once)
 //	ACCRETA_ENV          production refuses demo identity mode and requires ACCRETA_REGION
 //	ACCRETA_REGION       region this server stores data in (eu, us, uk, ...); deals pinned elsewhere refuse new evidence
 //	ACCRETA_MODEL_REGION region the hosted model processes requests in; pinned deals use the model only if it matches
@@ -92,6 +93,10 @@ func main() {
 	if production && agents.ServerRegion() == "" {
 		log.Fatal("ACCRETA_ENV=production requires ACCRETA_REGION: declare where this server stores data so region-pinned deals can be enforced.")
 	}
+	srvAuthNote := ""
+	if authCfg.Mode == "local" {
+		srvAuthNote = " (email + password sign-in)"
+	}
 	if authCfg.Mode == "demo" {
 		log.Printf("WARNING: demo identity mode — callers choose who they are with X-User-Id. Local evaluation only.")
 	}
@@ -108,9 +113,10 @@ func main() {
 		log.Printf("backups: %s every %s, kept %d days", backups.Name(), orOff(op.Cfg.BackupEvery), op.Status().RetentionDays)
 	}
 	srv := &api.Server{S: st, E: eng, Origins: splitCSV(env("CORS_ORIGINS", "*")), Auth: authCfg, Conn: conn, Ops: op}
+	srv.EnsureLocalPasswords()
 	go agents.NewNotifier(eng).Run(15 * time.Second)
 	go conn.Run()
-	log.Printf("auth mode: %s · keys: %s", authCfg.Mode, st.KeyInfo().Mode)
+	log.Printf("auth mode: %s%s · keys: %s", authCfg.Mode, srvAuthNote, st.KeyInfo().Mode)
 	if conn.VDRRoot != "" {
 		log.Printf("VDR folder sync: %s every %s", conn.VDRRoot, conn.PollPeriod)
 	}

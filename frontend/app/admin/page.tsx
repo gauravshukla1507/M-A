@@ -32,6 +32,19 @@ function Admin() {
   const toast = useToast();
   const [evalRep, setEvalRep] = useState<EvalReport | null>(null);
   const [busy, setBusy] = useState(false);
+  const [tempPw, setTempPw] = useState<{ name: string; email: string; pw: string } | null>(null);
+  const localAuth = integ?.authMode === "local";
+  const resetPassword = async (u: User) => {
+    const bytes = crypto.getRandomValues(new Uint8Array(12));
+    const pw = btoa(String.fromCharCode(...bytes)).replace(/[+/=]/g, "x") + "-7";
+    try {
+      await post(`/admin/users/${u.id}/password`, { password: pw });
+      setTempPw({ name: u.name, email: u.email, pw });
+      setTick((x) => x + 1);
+    } catch (e) {
+      toast((e as Error).message);
+    }
+  };
 
   const act = async (fn: () => Promise<unknown>, ok: string) => {
     try {
@@ -185,9 +198,15 @@ function Admin() {
 
       <div className="panel">
         <div className="panel-h"><h2>Users and roles</h2><span className="hint">Provisioned by SCIM when configured</span></div>
+        {tempPw && (
+          <div className="panel-b" role="status" style={{ background: "var(--evidence-wash)", borderBottom: "1px solid var(--rule-2)" }}>
+            <span className="small">Temporary password for <b>{tempPw.name}</b> ({tempPw.email}): <code style={{ userSelect: "all" }}>{tempPw.pw}</code> — share it securely; it is not shown again. Ask them to change it after signing in.</span>{" "}
+            <button className="btn sm ghost" onClick={() => setTempPw(null)}>Dismiss</button>
+          </div>
+        )}
         <div className="panel-b flush">
           <table className="t">
-            <thead><tr><th>Name</th><th>Title</th><th>Role</th><th>Clearance</th><th>Status</th></tr></thead>
+            <thead><tr><th>Name</th><th>Title</th><th>Role</th><th>Clearance</th><th>Status</th>{isAdmin && localAuth && <th>Password</th>}</tr></thead>
             <tbody>{(users ?? []).map((u) => <tr key={u.id}><td>{u.name}</td><td className="small">{u.title}</td><td className="small">{roleLabel[u.role]}</td><td className="small">{isAdmin ? (
               <span className="row" style={{ gap: 10 }}>
                 {(["hr_sensitive", "clean_team"] as const).map((c) => (
@@ -199,7 +218,7 @@ function Admin() {
                   </label>
                 ))}
               </span>
-            ) : (u.clearance?.join(", ") || "standard")}</td><td className="small">{u.disabled ? "Deactivated" : "Active"}</td></tr>)}</tbody>
+            ) : (u.clearance?.join(", ") || "standard")}</td><td className="small">{u.disabled ? "Deactivated" : "Active"}</td>{isAdmin && localAuth && <td><button className="btn sm" onClick={() => resetPassword(u)}>Reset password</button></td>}</tr>)}</tbody>
           </table>
         </div>
       </div>

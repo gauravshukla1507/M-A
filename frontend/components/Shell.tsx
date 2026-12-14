@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { api, currentUserId, post, setCurrentUserId, useApi } from "@/lib/api";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { api, ApiError, currentUserId, post, setCurrentUserId, useApi } from "@/lib/api";
 import { ago, roleLabel } from "@/lib/format";
 import type { DealSummary, Gate, Notification, User } from "@/lib/types";
 import { Providers } from "./ui";
@@ -13,7 +13,7 @@ export function useMe() {
   return data;
 }
 
-interface AuthMode { mode: "demo" | "oidc"; requireMfa: boolean; issuer?: string; mfa?: boolean }
+interface AuthMode { mode: "demo" | "local" | "oidc"; requireMfa: boolean; issuer?: string; mfa?: boolean }
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -26,6 +26,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const { data: notes } = useApi<{ items: Notification[]; unread: number }>(meData ? "/notifications" : null, tick);
   const [uid, setUid] = useState("u-dl");
   const [bell, setBell] = useState(false);
+  const [pwOpen, setPwOpen] = useState(false);
+  const onLogin = path === "/login";
+  const signedOut = mode?.mode === "local" && !!meError && !meData;
 
   useEffect(() => {
     setUid(currentUserId());
@@ -33,7 +36,13 @@ export function Shell({ children }: { children: ReactNode }) {
     return () => clearInterval(t);
   }, []);
 
+  useEffect(() => {
+    if (signedOut && !onLogin) window.location.replace(`/login?next=${encodeURIComponent(path)}`);
+  }, [signedOut, onLogin, path]);
+
+  if (onLogin) return <Providers>{children}</Providers>;
   if (mode?.mode === "oidc" && meError) return <SignIn issuer={mode.issuer} />;
+  if (!mode || signedOut || (mode.mode === "local" && !meData)) return <div style={{ minHeight: "100vh", background: "var(--ink)" }} />;
 
   const me = meData ?? users?.find((u) => u.id === uid);
   const mine = (gates ?? []).filter((g) => me && g.requiredRole.includes(me.role)).length;
@@ -68,7 +77,17 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/admin" className={path === "/admin" ? "active" : ""}>Admin &amp; trust</Link>
           </div>
           <div className="rail-foot">
-            {mode?.mode === "oidc" ? (
+            {mode?.mode === "local" ? (
+              <>
+                <span className="who">Signed in</span>
+                <span style={{ color: "#fff" }}>{me?.name}</span>
+                <span className="who">{me ? `${roleLabel[me.role]} · ${me.title}` : ""}</span>
+                <span className="row" style={{ gap: 6 }}>
+                  <button className="btn sm" onClick={() => setPwOpen(true)}>Change password</button>
+                  <button className="btn sm" onClick={async () => { await post("/auth/logout"); window.location.replace("/login"); }}>Sign out</button>
+                </span>
+              </>
+            ) : mode?.mode === "oidc" ? (
               <>
                 <span className="who">Signed in via SSO{mode.mfa ? " · MFA" : ""}</span>
                 <span style={{ color: "#fff" }}>{me?.name}</span>
@@ -93,6 +112,7 @@ export function Shell({ children }: { children: ReactNode }) {
             AI notice: findings, briefs and answers are drafted with AI assistance by Accreta agents and reviewed by named people. Decision support only — people make every deal decision.
           </p>
         </div>
+        {pwOpen && <ChangePassword onClose={() => setPwOpen(false)} />}
         {bell && (
           <>
             <div className="scrim" style={{ background: "transparent" }} onClick={() => setBell(false)} />
@@ -119,6 +139,50 @@ export function Shell({ children }: { children: ReactNode }) {
         )}
       </div>
     </Providers>
+  );
+}
+
+function ChangePassword({ onClose }: { onClose: () => void }) {
+  const [current, setCurrent] = useState("");
+  const [next, setNext] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: FormEvent) => {
+    e.preventDefault();
+    if (next !== confirm) {
+      setMsg({ ok: false, text: "The new passwords do not match." });
+      return;
+    }
+    setBusy(true);
+    try {
+      await post("/auth/password", { current, new: next });
+      setMsg({ ok: true, text: "Password changed." });
+      setCurrent(""); setNext(""); setConfirm("");
+    } catch (err) {
+      setMsg({ ok: false, text: err instanceof ApiError ? err.message : "Could not change the password." });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <>
+      <div className="scrim" onClick={onClose} />
+      <div className="panel" role="dialog" aria-modal="true" aria-label="Change password"
+        style={{ position: "fixed", left: "50%", top: "20vh", transform: "translateX(-50%)", width: 400, maxWidth: "92vw", zIndex: 50 }}>
+        <div className="panel-h"><h2>Change password</h2><button className="btn sm ghost" onClick={onClose} aria-label="Close">Close</button></div>
+        <form className="panel-b stack-sm" style={{ gap: 12 }} onSubmit={submit}>
+          <div><label className="label" htmlFor="pw-cur">Current password</label><input id="pw-cur" className="input" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} /></div>
+          <div><label className="label" htmlFor="pw-new">New password</label><input id="pw-new" className="input" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} /></div>
+          <div><label className="label" htmlFor="pw-cfm">Confirm new password</label><input id="pw-cfm" className="input" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} /></div>
+          <p className="tiny faint" style={{ margin: 0 }}>At least 12 characters, mixing letters with digits or symbols.</p>
+          {msg && <p role="status" className="small" style={{ margin: 0, color: msg.ok ? "var(--ok)" : "var(--sev-critical)" }}>{msg.text}</p>}
+          <button className="btn primary" type="submit" disabled={busy || !current || !next || !confirm}>{busy ? "Saving…" : "Change password"}</button>
+        </form>
+      </div>
+    </>
   );
 }
 

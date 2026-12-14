@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accreta market flow map</title>
+<meta name="claude:search" content="A flow diagram comparing Accreta's eleven-step M&A diligence and value realization flow with proprietary and open-source products. Accreta's steps run left to right as connected boxes; under them, coloured bars show which steps each product category covers, and a bracket marks the gap no product fills. Also called a coverage map or competitive landscape diagram.">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mut:light-dark(#5a6170,#9aa3b2);
+--navy:#0E1A2B;--node:light-dark(#0E1A2B,#2b3d5c);--acc:light-dark(#c4531f,#ef7a43);
+--bar:light-dark(#0b4f8a,#3f7fc4);--oss:light-dark(#1d7366,#2f9e8c);
+--t1:light-dark(#f1f3f6,#161b23);--t2:light-dark(#f8f9fb,#12161d);--line:light-dark(#d9dde4,#2a303b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Cambria,Georgia,serif;font-weight:700;line-height:1.08;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--navy);color:#fff}
+header h1{font-size:clamp(30px,4.2vw,48px);max-width:22ch}
+header p{max-width:68ch;margin:14px 0 0;color:#cdd5e1;font-size:17px}
+figure{margin:0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:980px;height:auto;font-family:Calibri,"Segoe UI",system-ui,sans-serif}
+figcaption{color:var(--mut);font-size:14px;margin-top:12px;max-width:80ch}
+.tint{fill:var(--t1)}.tint2{fill:var(--t2)}
+.ph{font-size:13px;font-weight:700;fill:var(--mut)}
+.node{fill:var(--node)}.nn{font-size:11px;fill:#ffffff;opacity:.65}.nt{font-size:12.5px;fill:#fff;font-weight:600}
+.arr{stroke:var(--mut);stroke-width:1.5}.ahd{fill:var(--mut)}
+.gate{fill:var(--acc)}
+.warn{font-size:11.5px;fill:var(--acc);font-style:italic}
+.rn{font-family:Cambria,Georgia,serif;font-size:19px;font-weight:700;fill:var(--ink)}
+.rn2{font-size:14.5px;font-weight:700;fill:var(--ink)}.acc{fill:var(--acc)}
+.rs{font-size:12px;fill:var(--mut)}
+.sec{font-size:13px;font-weight:700;fill:var(--ink)}
+.rule{stroke:var(--line)}
+.bar{fill:var(--bar)}.oss{fill:var(--oss)}
+.bt{font-size:11.5px;fill:#fff;font-weight:600}
+.gap{fill:none;stroke:var(--acc);stroke-width:2.5}
+.gapt{font-size:14px;font-weight:700;fill:var(--acc)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px 40px}
+h2{font-size:24px;margin-bottom:10px}
+ul{margin:0;padding-left:1.1em}li{margin:0 0 8px}
+.k{color:var(--acc)}
+.src{border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+.src a{color:var(--bar)}
+.src ul{columns:2 320px;column-gap:40px}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+<h1>Competitors cover parts of the chain; none we found links tech diligence to realized value</h1>
+<p>Across the top are Accreta's 11 demo steps. Under each step is the product category that markets that capability. Internal comparison only: the client deck names no competitors.</p>
+</div></header>
+
+<main>
+<section class="band"><div class="in">
+<figure>
+<div class="scroll"><svg viewBox="0 0 1240 740" role="img" aria-label="Accreta runs all eleven steps from command center to realized value. Data rooms, deal platforms, CRMs, tech due diligence services, AI finance agents and open-source tools each cover only one or two segments, and none found links tech findings to synergy, blueprint and value tracking."><defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8z" class="ahd"/></marker></defs><rect class="tint" x="264.0" y="0" width="261.6" height="686" rx="8"/>
+<text class="ph" x="394.8" y="21" text-anchor="middle">Plan</text>
+<rect class="tint2" x="529.6" y="0" width="350.2" height="686" rx="8"/>
+<text class="ph" x="704.7" y="21" text-anchor="middle">Diligence</text>
+<rect class="tint" x="883.8" y="0" width="173.1" height="686" rx="8"/>
+<text class="ph" x="970.4" y="21" text-anchor="middle">Decide</text>
+<rect class="tint2" x="1060.9" y="0" width="173.1" height="686" rx="8"/>
+<text class="ph" x="1147.5" y="21" text-anchor="middle">Sign-off</text>
+<text class="rn" x="0" y="74">Accreta</text>
+<text class="rs" x="0" y="93">all 11 steps, one deal record</text>
+<path class="gate" d="M4 104 l5 5 l-5 5 l-5 -5z" transform="translate(5 0)"/>
+<text class="rs" x="20" y="113">human approval gate</text>
+<rect class="node" x="268.0" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="306.3" y="63" text-anchor="middle">1</text>
+<text class="nt" x="306.3" y="81" text-anchor="middle">Command</text>
+<text class="nt" x="306.3" y="96" text-anchor="middle">center</text>
+<line class="arr" x1="345.5" y1="77.0" x2="354.5" y2="77.0" marker-end="url(#ah)"/>
+<rect class="node" x="356.5" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="394.8" y="63" text-anchor="middle">2</text>
+<text class="nt" x="394.8" y="81" text-anchor="middle">Mandate &amp;</text>
+<text class="nt" x="394.8" y="96" text-anchor="middle">agent plan</text>
+<line class="arr" x1="434.1" y1="77.0" x2="443.1" y2="77.0" marker-end="url(#ah)"/>
+<path class="gate" d="M394.8 102 l6 6 l-6 6 l-6 -6z"/>
+<rect class="node" x="445.1" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="483.4" y="63" text-anchor="middle">3</text>
+<text class="nt" x="483.4" y="81" text-anchor="middle">Agents</text>
+<text class="nt" x="483.4" y="96" text-anchor="middle">run</text>
+<line class="arr" x1="522.6" y1="77.0" x2="531.6" y2="77.0" marker-end="url(#ah)"/>
+<rect class="node" x="533.6" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="571.9" y="63" text-anchor="middle">4</text>
+<text class="nt" x="571.9" y="81" text-anchor="middle">Evidence</text>
+<text class="nt" x="571.9" y="96" text-anchor="middle">screening</text>
+<line class="arr" x1="611.2" y1="77.0" x2="620.2" y2="77.0" marker-end="url(#ah)"/>
+<rect class="node" x="622.2" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="660.5" y="63" text-anchor="middle">5</text>
+<text class="nt" x="660.5" y="81" text-anchor="middle">Tech</text>
+<text class="nt" x="660.5" y="96" text-anchor="middle">profile</text>
+<line class="arr" x1="699.7" y1="77.0" x2="708.7" y2="77.0" marker-end="url(#ah)"/>
+<rect class="node" x="710.7" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="749.0" y="63" text-anchor="middle">6</text>
+<text class="nt" x="749.0" y="81" text-anchor="middle">Findings</text>
+<text class="nt" x="749.0" y="96" text-anchor="middle">($ range)</text>
+<line class="arr" x1="788.3" y1="77.0" x2="797.3" y2="77.0" marker-end="url(#ah)"/>
+<path class="gate" d="M749.0 102 l6 6 l-6 6 l-6 -6z"/>
+<rect class="node" x="799.3" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="837.5" y="63" text-anchor="middle">7</text>
+<text class="nt" x="837.5" y="81" text-anchor="middle">Verify</text>
+<text class="nt" x="837.5" y="96" text-anchor="middle">(round 2)</text>
+<line class="arr" x1="876.8" y1="77.0" x2="885.8" y2="77.0" marker-end="url(#ah)"/>
+<path class="gate" d="M837.5 102 l6 6 l-6 6 l-6 -6z"/>
+<rect class="node" x="887.8" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="926.1" y="63" text-anchor="middle">8</text>
+<text class="nt" x="926.1" y="81" text-anchor="middle">Synergy</text>
+<text class="nt" x="926.1" y="96" text-anchor="middle">scenario</text>
+<line class="arr" x1="965.4" y1="77.0" x2="974.4" y2="77.0" marker-end="url(#ah)"/>
+<path class="gate" d="M926.1 102 l6 6 l-6 6 l-6 -6z"/>
+<rect class="node" x="976.4" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="1014.6" y="63" text-anchor="middle">9</text>
+<text class="nt" x="1014.6" y="81" text-anchor="middle">Integration</text>
+<text class="nt" x="1014.6" y="96" text-anchor="middle">blueprint</text>
+<line class="arr" x1="1053.9" y1="77.0" x2="1062.9" y2="77.0" marker-end="url(#ah)"/>
+<rect class="node" x="1064.9" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="1103.2" y="63" text-anchor="middle">10</text>
+<text class="nt" x="1103.2" y="81" text-anchor="middle">IC memo</text>
+<text class="nt" x="1103.2" y="96" text-anchor="middle">(4-eyes)</text>
+<line class="arr" x1="1142.5" y1="77.0" x2="1151.5" y2="77.0" marker-end="url(#ah)"/>
+<path class="gate" d="M1103.2 102 l6 6 l-6 6 l-6 -6z"/>
+<rect class="node" x="1153.5" y="46" width="76.5" height="62" rx="8"/>
+<text class="nn" x="1191.7" y="63" text-anchor="middle">11</text>
+<text class="nt" x="1191.7" y="81" text-anchor="middle">Value</text>
+<text class="nt" x="1191.7" y="96" text-anchor="middle">realized</text>
+<path class="gate" d="M1191.7 102 l6 6 l-6 6 l-6 -6z"/>
+<text class="warn" x="616.2" y="132" text-anchor="middle">rules + seed data today</text>
+<text class="sec" x="0" y="162">Proprietary products</text>
+<line class="rule" x1="0" y1="170" x2="1240" y2="170"/>
+<text class="rn2" x="0" y="198">Data rooms with AI</text>
+<text class="rs" x="0" y="216">Datasite, Intralinks, Ansarada</text>
+<rect class="bar" x="531.6" y="181" width="80.5" height="40" rx="6"/>
+<text class="bt" x="571.9" y="197" text-anchor="middle">Cited Q&amp;A,</text>
+<text class="bt" x="571.9" y="213" text-anchor="middle">redaction</text>
+<rect class="bar" x="1062.9" y="181" width="80.5" height="40" rx="6"/>
+<text class="bt" x="1103.2" y="197" text-anchor="middle">Memo draft</text>
+<text class="bt" x="1103.2" y="213" text-anchor="middle">(Blueflame)</text>
+<text class="rn2" x="0" y="250">Deal &amp; integration</text>
+<text class="rs" x="0" y="268">Midaxo, DealRoom, Devensoft</text>
+<rect class="bar" x="266.0" y="233" width="169.1" height="40" rx="6"/>
+<text class="bt" x="350.5" y="249" text-anchor="middle">Pipeline,</text>
+<text class="bt" x="350.5" y="265" text-anchor="middle">deal task lists</text>
+<rect class="bar" x="885.8" y="233" width="169.1" height="40" rx="6"/>
+<text class="bt" x="970.4" y="249" text-anchor="middle">Synergy targets,</text>
+<text class="bt" x="970.4" y="265" text-anchor="middle">Day 1–100 playbooks</text>
+<rect class="bar" x="1151.5" y="233" width="80.5" height="40" rx="6"/>
+<text class="bt" x="1191.7" y="249" text-anchor="middle">Synergy</text>
+<text class="bt" x="1191.7" y="265" text-anchor="middle">tracking</text>
+<text class="rn2" x="0" y="302">Deal CRM with agents</text>
+<text class="rs" x="0" y="320">Intapp DealCloud</text>
+<rect class="bar" x="266.0" y="285" width="80.5" height="40" rx="6"/>
+<text class="bt" x="306.3" y="301" text-anchor="middle">Pipeline</text>
+<text class="bt" x="306.3" y="317" text-anchor="middle">signals</text>
+<text class="rn2" x="0" y="354">Tech DD services</text>
+<text class="rs" x="0" y="372">CAST, Black Duck, Sema</text>
+<rect class="bar" x="620.2" y="337" width="169.1" height="40" rx="6"/>
+<text class="bt" x="704.7" y="353" text-anchor="middle">Source-code scan report,</text>
+<text class="bt" x="704.7" y="369" text-anchor="middle">about 1 week, by experts</text>
+<text class="rn2" x="0" y="406">AI finance agents</text>
+<text class="rs" x="0" y="424">Hebbia, Rogo, Keye</text>
+<rect class="bar" x="443.1" y="389" width="169.1" height="40" rx="6"/>
+<text class="bt" x="527.6" y="405" text-anchor="middle">Agents over</text>
+<text class="bt" x="527.6" y="421" text-anchor="middle">documents</text>
+<rect class="bar" x="1062.9" y="389" width="80.5" height="40" rx="6"/>
+<text class="bt" x="1103.2" y="405" text-anchor="middle">Memo</text>
+<text class="bt" x="1103.2" y="421" text-anchor="middle">drafting</text>
+<text class="sec" x="0" y="460">Open source</text>
+<line class="rule" x1="0" y1="468" x2="1240" y2="468"/>
+<text class="rn2" x="0" y="496">dd-agents</text>
+<text class="rs" x="0" y="514">Apache-2.0, Claude Agent SDK</text>
+<rect class="bar oss" x="443.1" y="479" width="169.1" height="40" rx="6"/>
+<text class="bt" x="527.6" y="495" text-anchor="middle">Specialist agents</text>
+<text class="bt" x="527.6" y="511" text-anchor="middle">over contracts</text>
+<rect class="bar oss" x="708.7" y="479" width="80.5" height="40" rx="6"/>
+<text class="bt" x="749.0" y="495" text-anchor="middle">Cited</text>
+<text class="bt" x="749.0" y="511" text-anchor="middle">findings</text>
+<text class="rn2" x="0" y="548">Papermark</text>
+<text class="rs" x="0" y="566">Self-hostable data room</text>
+<rect class="bar oss" x="531.6" y="531" width="80.5" height="40" rx="6"/>
+<text class="bt" x="571.9" y="547" text-anchor="middle">Data room,</text>
+<text class="bt" x="571.9" y="563" text-anchor="middle">cited AI chat</text>
+<text class="rn2" x="0" y="600">Code scanners</text>
+<text class="rs" x="0" y="618">Syft, Grype, ScanCode, Dep-Track</text>
+<rect class="bar oss" x="620.2" y="583" width="80.5" height="40" rx="6"/>
+<text class="bt" x="660.5" y="599" text-anchor="middle">SBOM,</text>
+<text class="bt" x="660.5" y="615" text-anchor="middle">licence, CVE</text>
+<text class="rn2" x="0" y="652">Agent frameworks</text>
+<text class="rs" x="0" y="670">LangGraph, CrewAI, Agent SDK</text>
+<rect class="bar oss" x="443.1" y="635" width="80.5" height="40" rx="6"/>
+<text class="bt" x="483.4" y="651" text-anchor="middle">Agent</text>
+<text class="bt" x="483.4" y="667" text-anchor="middle">plumbing</text>
+<path class="gap" d="M620.2 696 v10 H1232.0 v-10"/>
+<text class="gapt" x="926.1" y="728" text-anchor="middle">No product found links tech findings → synergy → blueprint → tracked value</text>
+<text class="rn2 acc" x="0" y="728">Gap</text></svg></div>
+<figcaption>Bars show what each category says it does, from vendor pages and the repo's research notes. They are not product trials, and a bar does not mean the depth matches Accreta's. Orange diamonds mark Accreta's human gates: plan approval, finding gates, CFO scenario choice, second-person memo release, and finance sign-off of actuals.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="in cols">
+<div>
+<h2>Where Accreta is ahead</h2>
+<ul>
+<li><b>One chain.</b> The same deal record carries the mandate, the agents' findings, the CFO's scenario, the blueprint and the tracked savings. The closest rivals cover one or two segments.</li>
+<li><b>Human gates on agent work</b>, with a hash-chained decision log and a second person to release the memo or exports.</li>
+<li><b>Findings priced for the deal:</b> severity, a dollar range and a deal lever, each linked to evidence.</li>
+</ul>
+</div>
+<div>
+<h2>Where it lags today</h2>
+<ul>
+<li><span class="k">Step 5 runs on rules</span> over specially formatted <code>System:</code> lines and seeded data. Model extraction of findings from prose documents exists, but only with a model key, and there is no OCR.</li>
+<li>No source-code scanning; tech DD services and open-source scanners read actual code.</li>
+<li>No data-room Q&amp;A, redaction or permissions, which every data room offers.</li>
+<li>No AI governance certification yet. One data room claims ISO/IEC 42001.</li>
+</ul>
+</div>
+<div>
+<h2>Read with care</h2>
+<ul>
+<li>Proprietary rows come from research notes dated 2026-12-08; open-source rows from web searches on 2026-12-14.</li>
+<li>The code scanner and agent framework rows rest on general knowledge, not that research.</li>
+<li>Not researched: Crosslake, Kira/Litera, Luminance, SecurityScorecard, BitSight, Firmex, iDeals.</li>
+<li>dd-agents claims and figures are the project's own; no independent review found.</li>
+</ul>
+</div>
+</div></section>
+
+<section class="band src"><div class="in">
+<ul>
+<li><a href="https://www.businesswire.com/news/home/20250723102971/en/Datasite-Acquires-Leading-Agentic-AI-Company-Blueflame">Datasite acquires Blueflame AI</a></li>
+<li><a href="https://support.intralinks.com/hc/en-us/articles/42776836305051-DealCentre-AI-November-2025">Intralinks DealCentre AI, Nov 2025</a></li>
+<li><a href="https://www.ansarada.com/article/what-is-ask-aida">Ansarada Ask AiDA</a></li>
+<li><a href="https://www.midaxo.com/platform/post-merger-integration">Midaxo post-merger integration</a></li>
+<li><a href="https://dealroom.net/compare/dealroom-vs-midaxo">DealRoom vs Midaxo</a></li>
+<li><a href="https://www.intapp.com/dealcloud">Intapp DealCloud</a></li>
+<li><a href="https://learn.castsoftware.com/reduce-m-and-a-risks">CAST: reduce M&amp;A risks</a></li>
+<li><a href="https://www.blackduck.com/blog/navigating-software-due-diligence-black-duck-audits.html">Black Duck audits</a></li>
+<li><a href="https://techleadjournal.dev/episodes/205/">Sema (Tech Lead Journal)</a></li>
+<li><a href="https://www.cbinsights.com/company/keye">Keye</a>, <a href="https://sacra.com/c/hebbia/">Hebbia</a>, <a href="https://rogo.ai/news/scaling-rogo-to-build-the-future-of-investment-banking-our-75m-series-c-and-european-expansion">Rogo</a></li>
+<li><a href="https://pypi.org/project/dd-agents/">dd-agents on PyPI</a></li>
+<li><a href="https://www.papermark.com/ai">Papermark AI</a></li>
+</ul>
+</div></section>
+</main>
+</body>
+</html>

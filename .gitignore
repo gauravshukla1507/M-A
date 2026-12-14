@@ -11,3 +11,4 @@ accreta.json
 *.snap
 ~$*
 backups/
+.accreta-local/

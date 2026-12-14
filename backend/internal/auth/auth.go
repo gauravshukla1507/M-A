@@ -1,7 +1,8 @@
 // Package auth implements FR-34 identity: OpenID Connect sign-in (authorization
 // code + PKCE, RS256 ID-token verification against the IdP's JWKS), HMAC-signed
-// session cookies, and step-up MFA detection from the `amr` claim. AUTH_MODE=demo
-// keeps the persona switcher for local demos.
+// session cookies, and step-up MFA detection from the `amr` claim. AUTH_MODE=local
+// signs users in with an email and password (password.go); AUTH_MODE=demo keeps
+// the persona switcher for local demos.
 package auth
 
 import (
@@ -25,7 +26,7 @@ import (
 )
 
 type Config struct {
-	Mode         string // demo | oidc
+	Mode         string // demo | local | oidc
 	Issuer       string
 	ClientID     string
 	ClientSecret string
@@ -35,6 +36,8 @@ type Config struct {
 	AutoRole     string // provision unknown users with this role ("" = deny)
 	SessionTTL   time.Duration
 	HTTP         *http.Client
+	SecureCookie bool     // set the Secure flag on session cookies (HTTPS deployments)
+	Limiter      *Limiter // failed sign-in lockout for AUTH_MODE=local
 
 	mu   sync.Mutex
 	disc *discovery
@@ -52,9 +55,11 @@ func FromEnv() *Config {
 	c := &Config{Mode: strings.ToLower(os.Getenv("AUTH_MODE")), Issuer: strings.TrimRight(os.Getenv("OIDC_ISSUER"), "/"), ClientID: os.Getenv("OIDC_CLIENT_ID"),
 		ClientSecret: os.Getenv("OIDC_CLIENT_SECRET"), RedirectURL: os.Getenv("OIDC_REDIRECT_URL"), RequireMFA: os.Getenv("OIDC_REQUIRE_MFA") == "true",
 		AutoRole: os.Getenv("OIDC_AUTO_PROVISION_ROLE"), SessionTTL: 8 * time.Hour, HTTP: &http.Client{Timeout: 15 * time.Second}}
-	if c.Mode != "oidc" {
+	if c.Mode != "oidc" && c.Mode != "local" {
 		c.Mode = "demo"
 	}
+	c.SecureCookie = strings.HasPrefix(c.RedirectURL, "https") || strings.HasPrefix(os.Getenv("PUBLIC_APP_URL"), "https")
+	c.Limiter = NewLimiter()
 	c.Secret = []byte(os.Getenv("SESSION_SECRET"))
 	if len(c.Secret) < 32 {
 		c.Secret = make([]byte, 32)
@@ -104,10 +109,13 @@ func (s Session) MFA() bool {
 
 const cookieName = "accreta_session"
 
+// SessionMode reports whether identity comes from a signed session cookie.
+func (c *Config) SessionMode() bool { return c.Mode == "oidc" || c.Mode == "local" }
+
 func (c *Config) IssueSession(w http.ResponseWriter, s Session) {
 	s.Exp = time.Now().Add(c.SessionTTL).Unix()
 	b, _ := json.Marshal(s)
-	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: c.sign(b), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: strings.HasPrefix(c.RedirectURL, "https"), MaxAge: int(c.SessionTTL.Seconds())})
+	http.SetCookie(w, &http.Cookie{Name: cookieName, Value: c.sign(b), Path: "/", HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: c.SecureCookie, MaxAge: int(c.SessionTTL.Seconds())})
 }
 
 func (c *Config) SessionFrom(r *http.Request) (Session, bool) {

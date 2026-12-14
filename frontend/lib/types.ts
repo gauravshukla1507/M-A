@@ -7,7 +7,7 @@ export interface User { id: string; name: string; title: string; email: string; 
 export interface Question { id: string; text: string }
 export interface Mandate {
   objectives: string[]; valueLevers: string[]; dealBreakers: string[]; hypotheses: string[];
-  priorityQuestions: Question[]; playbook: string; assumedSynergy: number; approvedRegions: string[];
+  priorityQuestions: Question[]; questionSeq?: number; playbook: string; assumedSynergy: number; approvedRegions: string[];
   version: number; updatedBy: string; updatedAt: string; parsedBy: string;
 }
 

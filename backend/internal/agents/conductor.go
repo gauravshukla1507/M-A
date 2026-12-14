@@ -49,7 +49,13 @@ func pickPlaybook(thesis, targetType string) playbook {
 // configured, otherwise a deterministic heuristic parser.
 func (e *Engine) ParseMandate(d *domain.Deal, thesis, by string) *domain.Mandate {
 	pb := pickPlaybook(thesis, d.TargetType)
-	m := &domain.Mandate{Playbook: pb.Name, PriorityQuestions: pb.Questions, ParsedBy: "heuristic", UpdatedBy: by, UpdatedAt: time.Now().UTC()}
+	m := &domain.Mandate{Playbook: pb.Name, PriorityQuestions: append([]domain.Question(nil), pb.Questions...), ParsedBy: "heuristic", UpdatedBy: by, UpdatedAt: time.Now().UTC()}
+	// Re-structuring the thesis keeps questions the team edited, unless the
+	// new thesis selects a different playbook.
+	if d.Mandate != nil && d.Mandate.Playbook == pb.Name && len(d.Mandate.PriorityQuestions) > 0 {
+		m.PriorityQuestions = append([]domain.Question(nil), d.Mandate.PriorityQuestions...)
+		m.QuestionSeq = d.Mandate.QuestionSeq
+	}
 	if d.Mandate != nil {
 		m.Version = d.Mandate.Version + 1
 	} else {
@@ -300,6 +306,95 @@ func (e *Engine) draftEvidenceRequests(st *store.State, d *store.DealData, taskI
 			"Outbound communication to the seller is gated. Each request links to the task it unblocks.", []domain.Role{domain.RoleDealLead, domain.RoleDiligenceLead}, 24, map[string]string{"count": strconv.Itoa(n)})
 	}
 	return n
+}
+
+// ---------- editable priority questions ----------
+
+const (
+	MaxQuestions      = 20
+	MaxQuestionLength = 300
+)
+
+// EditQuestions applies the deal team's edited priority questions to the
+// current list. A question keeps its ID when the incoming entry names an
+// existing ID; a new question (blank or unknown ID) gets the next unused
+// Q-number, so an ID that tasks or past plans referred to is never reused for
+// a different question. A question that a task in the current plan answers
+// cannot be removed: remove those tasks first.
+// On success it replaces m.PriorityQuestions and advances m.QuestionSeq.
+func EditQuestions(m *domain.Mandate, incoming []domain.Question, plan *domain.Plan) error {
+	qs, seq, err := editQuestions(m.PriorityQuestions, m.QuestionSeq, incoming, plan)
+	if err != nil {
+		return err
+	}
+	m.PriorityQuestions, m.QuestionSeq = qs, seq
+	return nil
+}
+
+func editQuestions(current []domain.Question, seq int, incoming []domain.Question, plan *domain.Plan) ([]domain.Question, int, error) {
+	if len(incoming) == 0 {
+		return nil, 0, fmt.Errorf("%w: keep at least one priority question", ErrInvalid)
+	}
+	if len(incoming) > MaxQuestions {
+		return nil, 0, fmt.Errorf("%w: at most %d priority questions", ErrInvalid, MaxQuestions)
+	}
+	known := map[string]bool{}
+	next := seq
+	for _, q := range current {
+		known[q.ID] = true
+		if n, ok := questionNumber(q.ID); ok && n > next {
+			next = n
+		}
+	}
+	out := make([]domain.Question, 0, len(incoming))
+	seen := map[string]bool{}
+	for i, q := range incoming {
+		text := strings.TrimSpace(q.Text)
+		if text == "" {
+			return nil, 0, fmt.Errorf("%w: question %d is empty", ErrInvalid, i+1)
+		}
+		if len([]rune(text)) > MaxQuestionLength {
+			return nil, 0, fmt.Errorf("%w: question %d is longer than %d characters", ErrInvalid, i+1, MaxQuestionLength)
+		}
+		id := strings.TrimSpace(q.ID)
+		if !known[id] {
+			next++
+			id = fmt.Sprintf("Q%d", next)
+		}
+		if seen[id] {
+			return nil, 0, fmt.Errorf("%w: %s appears twice", ErrInvalid, id)
+		}
+		seen[id] = true
+		out = append(out, domain.Question{ID: id, Text: text})
+	}
+	if err := checkRemovedQuestions(current, seen, plan); err != nil {
+		return nil, 0, err
+	}
+	return out, next, nil
+}
+
+// checkRemovedQuestions refuses to drop a question that a live task answers.
+func checkRemovedQuestions(current []domain.Question, kept map[string]bool, plan *domain.Plan) error {
+	if plan == nil {
+		return nil
+	}
+	inUse := map[string][]string{}
+	for _, t := range plan.Tasks {
+		if t.Status != domain.TaskRemoved && !kept[t.QuestionID] {
+			inUse[t.QuestionID] = append(inUse[t.QuestionID], t.ID)
+		}
+	}
+	for _, q := range current {
+		if tasks := inUse[q.ID]; len(tasks) > 0 {
+			return fmt.Errorf("%w: %s is answered by %s in the current plan; remove those tasks before removing the question", ErrConflict, q.ID, strings.Join(tasks, ", "))
+		}
+	}
+	return nil
+}
+
+func questionNumber(id string) (int, bool) {
+	n, err := strconv.Atoi(strings.TrimPrefix(id, "Q"))
+	return n, err == nil && strings.HasPrefix(id, "Q")
 }
 
 // ---------- playbooks (PRD 10B: versioned diligence playbooks) ----------

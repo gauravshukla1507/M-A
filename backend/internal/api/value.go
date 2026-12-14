@@ -385,6 +385,9 @@ func (s *Server) tenant(w http.ResponseWriter, r *http.Request) {
 		name = "Helix Enterprise Software (demo)"
 	}
 	identity := "demo persona header (local evaluation only — not for real deal data)"
+	if s.Auth != nil && s.Auth.Mode == "local" {
+		identity = "email and password sign-in (PBKDF2-hashed, lockout after 5 failures)"
+	}
 	if s.Auth != nil && s.Auth.Mode == "oidc" {
 		identity = "OIDC single sign-on (" + s.Auth.Issuer + ")"
 		if s.Auth.RequireMFA {
@@ -456,5 +459,6 @@ func (s *Server) reset(w http.ResponseWriter, r *http.Request) {
 	}
 	s.S.Reset()
 	seed.Load(s.S, s.E)
+	s.EnsureLocalPasswords()
 	writeJSON(w, 200, map[string]string{"status": "demo tenant re-seeded"})
 }

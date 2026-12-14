@@ -18,6 +18,7 @@ var (
 	ErrNotFound  = errors.New("not found")
 	ErrForbidden = errors.New("your role cannot perform this action")
 	ErrConflict  = errors.New("conflict")
+	ErrInvalid   = errors.New("invalid input")
 )
 
 type stepFn func(e *Engine, st *store.State, d *store.DealData, t *domain.Task) string

@@ -11,6 +11,10 @@ All companies, people, CVE identifiers and figures in the demo data are syntheti
 
 ## Quick start
 
+**With sign-in (recommended):** `scripts/run-local.sh`, then open http://localhost:3100/login. It runs the API with email and password sign-in and encrypted storage that survives restarts, and prints the initial password. See [docs/USER-GUIDE.md](docs/USER-GUIDE.md) for accounts, roles and a walkthrough.
+
+**Demo mode (persona switcher, no sign-in):**
+
 ```bash
 # 1. API on :8080 (seeds the demo tenant on first start)
 cd backend && go run ./cmd/server
@@ -141,7 +145,9 @@ Use **Signed in as** in the sidebar to switch persona. Gates only accept the rol
 | `ACCRETA_KEY_ROTATION_DAYS` | Rotate every deal key on this schedule |
 | `ACCRETA_REGION`, `ACCRETA_MODEL_REGION` | Where this server stores data and where the model runs; enforce region-pinned deals. Required in production |
 | `ACCRETA_MASTER_KEY` | 32-byte hex/base64 key. Snapshots are sealed per deal; without it keys are ephemeral |
-| `AUTH_MODE` | `demo` (persona switcher, local evaluation only) or `oidc` |
+| `AUTH_MODE` | `demo` (persona switcher, local evaluation only), `local` (email and password on `/login`: PBKDF2-hashed, lockout after 5 failures, self-service change, admin reset) or `oidc` |
+| `ACCRETA_SEED_PASSWORD` | `AUTH_MODE=local`: initial password for users that have none (otherwise a random one per user, printed once in the server log) |
+| `PUBLIC_APP_URL` | Also marks session cookies `Secure` when it starts with `https` |
 | `ACCRETA_ENV` | `production` refuses to start in demo identity mode, without persistence or without `ACCRETA_REGION`, and blocks model calls until provider terms are recorded |
 | `ACCRETA_ALLOW_EPHEMERAL_KEYS` | `true` allows `DATA_FILE` without a master key (throwaway demos only) |
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_REDIRECT_URL` | SSO (register `…/api/auth/callback`) |
