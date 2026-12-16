@@ -97,7 +97,7 @@ function Day1({ data, run }: { data: IntegrationView; run: Run }) {
             <input type="checkbox" checked={it.done} style={{ marginTop: 3 }} aria-label={`Done: ${it.text}`}
               onChange={(e) => run(() => patch(`/deals/${id}/day1/${it.id}`, { done: e.target.checked }), e.target.checked ? "Ticked off" : "Reopened")} />
             <div className="stack-sm" style={{ gap: 2, flex: 1 }}>
-              <span className="small" style={{ textDecoration: it.done ? "line-through" : undefined, color: it.done ? "var(--slate-3)" : undefined }}>{it.text}</span>
+              <span className="small" style={{ textDecoration: it.done ? "line-through" : undefined, color: it.done ? "var(--slate-3)" : undefined }}>{it.text}{it.critical && <span className="tag st-rejected" style={{ marginLeft: 6 }}>critical</span>}{it.function && <span className="tiny faint"> · {it.function.replace("_", " & ")}</span>}</span>
               <span className="tiny muted">{it.done ? `Done by ${it.doneBy}` : ""}</span>
               <Waits ids={data.blocked[it.id]} />
             </div>

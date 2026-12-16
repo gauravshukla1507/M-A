@@ -334,7 +334,7 @@ func (e *Engine) Decide(gateID, userID, decision, comment string) error {
 			err = ErrForbidden
 			return
 		}
-		if (g.Kind == "export" || g.Kind == "ic_memo" || g.Kind == "disposition" || g.Kind == "synergy_actual") && g.Context != nil && g.Context["requestedById"] == userID {
+		if (g.Kind == "export" || g.Kind == "ic_memo" || g.Kind == "disposition" || g.Kind == "synergy_actual" || g.Kind == "day1_go") && g.Context != nil && g.Context["requestedById"] == userID {
 			err = fmt.Errorf("%w: four-eyes rule — the approver must be a different person from the requester", ErrForbidden)
 			return
 		}
@@ -402,6 +402,8 @@ func (e *Engine) Decide(gateID, userID, decision, comment string) error {
 				}
 				f.History = append(f.History, domain.FindingEdit{By: u.Name, At: now, Action: decision, Note: comment})
 			}
+		case "day1_go":
+			applyGoNoGoLocked(d, g, u, decision, comment, now)
 		case "synergy_total":
 			if d.Value != nil {
 				d.Value.TotalsApproved = decision == "approved"

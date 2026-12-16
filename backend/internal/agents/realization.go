@@ -215,6 +215,9 @@ func (e *Engine) ReportActual(dealID, lid, userID string, in ActualInput) error 
 			err = fmt.Errorf("%w: lock the baseline before reporting actuals", ErrConflict)
 			return
 		}
+		if err = PreCloseBlock(d); err != nil {
+			return
+		}
 		for _, a := range l.Actuals {
 			if a.Month == in.Month && a.Status != "rejected" {
 				err = fmt.Errorf("%w: %s already has an actual for %s", ErrConflict, lid, in.Month)
@@ -290,6 +293,11 @@ func (e *Engine) AdvanceStage(dealID, lid, userID, stage string) error {
 		if ni != ci+1 {
 			err = fmt.Errorf("%w: stages move one step at a time (%s → %s)", ErrConflict, cur, domain.SynergyStages[min(ci+1, len(domain.SynergyStages)-1)])
 			return
+		}
+		if stage == "in_execution" || stage == "realized" {
+			if err = PreCloseBlock(d); err != nil {
+				return
+			}
 		}
 		if stage == "validated" && !l.BaselineLocked {
 			err = fmt.Errorf("%w: lock the baseline to validate the line", ErrConflict)

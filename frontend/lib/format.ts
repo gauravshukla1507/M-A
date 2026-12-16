@@ -68,6 +68,7 @@ export const gateKindLabel: Record<string, string> = {
   plan_change: "Plan change",
   disposition: "Deal decision",
   synergy_actual: "Finance sign-off",
+  day1_go: "Day-1 go/no-go",
 };
 
 export const dispositionLabel: Record<string, string> = {
@@ -75,8 +76,10 @@ export const dispositionLabel: Record<string, string> = {
   escrow: "Escrow / holdback",
   warranty: "Warranty or indemnity",
   condition: "Condition precedent",
+  covenant: "Pre-closing covenant",
   integration: "Integration action",
   accept: "Accept the risk",
+  walk_away: "Walk away",
 };
 
 export const stageLabel: Record<string, string> = {

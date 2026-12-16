@@ -123,7 +123,7 @@ export interface Realization { lines: RealizationLine[]; targetGross: number; re
 
 // ---------- integration execution ----------
 export interface RaidItem { id: string; type: string; title: string; detail: string; owner: string; severity: string; status: string; workstreamId?: string; findingId?: string; due: string; createdBy: string }
-export interface Day1Item { id: string; text: string; workstreamId?: string; owner: string; done: boolean; doneBy?: string; doneAt?: string }
+export interface Day1Item { id: string; text: string; function?: string; critical?: boolean; workstreamId?: string; owner: string; done: boolean; doneBy?: string; doneAt?: string }
 export interface TSA { id: string; service: string; provider: string; receiver: string; owner: string; monthlyCost: number; startDate: string; exitDate: string; exitPlan: string; status: string }
 export interface WorkstreamStatus { status: string; progress: number; note: string; updatedBy: string; updatedAt: string }
 export interface DepView {
@@ -168,4 +168,36 @@ export interface CalibrationProposal {
   lines: LookbackLine[];
   categories: { category: string; lines: number; medianRatio: number; current: number; proposed: number; ready: boolean }[];
   current: Calibration | null; note: string;
+}
+
+// ---------- Signing to closing (FR-35 to FR-38) ----------
+export interface ClosingFacts {
+  dealValue: number; acquirerWorldwide: number; targetWorldwide: number; acquirerEu: number; targetEu: number;
+  acquirerChina: number; targetChina: number; targetUk: number;
+  usNexus: boolean; ukShareOfSupply25: boolean; indiaSubstantialOps: boolean; acquirerForeignToUs: boolean;
+  targetUsCriticalTech: boolean; targetUkNsiSector: boolean; acquirerLandBorderOwner: boolean; targetIndian: boolean; targetRegulatedFinUk: boolean;
+  updatedBy?: string; updatedAt?: string;
+}
+export interface Filing {
+  id: string; regime: string; jurisdiction: string; authority: string; kind: string; mandatory: boolean; suspensory: boolean;
+  basis: string; reviewDays: number; workingDays: boolean; status: string; filedAt?: string; decisionDue?: string; decidedAt?: string;
+  conditions?: string; owner: string; note: string; source: string; updatedBy?: string; pending: boolean; overdue: boolean;
+}
+export interface SellerAITerms { restriction: string; consentGranted: boolean; documentRef: string; recordedBy: string; recordedAt: string }
+export interface ClosingReadiness {
+  facts: ClosingFacts | null; fxNote: string; filings: Filing[]; longStop: string; criticalPath: string; criticalAuthority: string;
+  undated: string[]; longStopRisk: boolean; pendingSuspensory: number; openConditions: { id: string; text: string }[];
+  openCovenants: number; consentsOpen: number; gunJumping: string; closeBlocked: string; sellerAi: SellerAITerms | null;
+  modelAllowed: boolean; modelReason: string;
+}
+export interface CoverageRow {
+  key: string; name: string; claimsNote: string; approved: number; open: number; status: string; advice: string;
+  mark?: { status: string; reportRef: string; note: string; by: string; at: string };
+}
+export interface KnownMatter { id: string; title: string; severity: string; area: string; disposition: string; advice: string; warn: boolean }
+export interface WIReadiness { areas: CoverageRow[]; gaps: number; known: KnownMatter[]; restricted: number; note: string }
+export interface GoNoGo { id: string; checkpoint: string; status: string; summary: string; requestedBy: string; decidedBy?: string; comment?: string }
+export interface Day1Readiness {
+  functions: { function: string; total: number; done: number; criticalOpen: string[]; rag: string }[];
+  criticalOpen: number; ready: boolean; gunJumping: string; checkpoints: GoNoGo[];
 }

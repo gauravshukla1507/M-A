@@ -23,26 +23,29 @@ import (
 )
 
 type DealData struct {
-	Deal           *domain.Deal                `json:"deal"`
-	Evidence       []*domain.Evidence          `json:"evidence"`
-	Requests       []*domain.EvidenceRequest   `json:"requests"`
-	Systems        []*domain.System            `json:"systems"`
-	Findings       []*domain.Finding           `json:"findings"`
-	Contradictions []*domain.Contradiction     `json:"contradictions"`
-	Value          *domain.ValueModel          `json:"value,omitempty"`
-	Blueprint      *domain.Blueprint           `json:"blueprint,omitempty"`
-	Memo           *domain.Memo                `json:"memo,omitempty"`
-	Events         []*domain.Event             `json:"events"`
-	OutsideIn      *domain.OutsideIn           `json:"outsideIn,omitempty"`
-	DataFlows      []*domain.DataFlow          `json:"dataFlows,omitempty"`
-	Interview      []*domain.InterviewQuestion `json:"interview,omitempty"`
-	Connectors     []*domain.Connector         `json:"connectors,omitempty"`
-	MappingIssues  []string                    `json:"mappingIssues,omitempty"`
-	Closing        []*domain.ClosingItem       `json:"closing,omitempty"`
-	Consents       []*domain.Consent           `json:"consents,omitempty"`
-	Integration    *domain.Integration         `json:"integration,omitempty"`
-	Spend          []*domain.SpendEntry        `json:"spend,omitempty"`
-	Insiders       []*domain.InsiderEntry      `json:"insiders,omitempty"`
+	Deal           *domain.Deal                    `json:"deal"`
+	Evidence       []*domain.Evidence              `json:"evidence"`
+	Requests       []*domain.EvidenceRequest       `json:"requests"`
+	Systems        []*domain.System                `json:"systems"`
+	Findings       []*domain.Finding               `json:"findings"`
+	Contradictions []*domain.Contradiction         `json:"contradictions"`
+	Value          *domain.ValueModel              `json:"value,omitempty"`
+	Blueprint      *domain.Blueprint               `json:"blueprint,omitempty"`
+	Memo           *domain.Memo                    `json:"memo,omitempty"`
+	Events         []*domain.Event                 `json:"events"`
+	OutsideIn      *domain.OutsideIn               `json:"outsideIn,omitempty"`
+	DataFlows      []*domain.DataFlow              `json:"dataFlows,omitempty"`
+	Interview      []*domain.InterviewQuestion     `json:"interview,omitempty"`
+	Connectors     []*domain.Connector             `json:"connectors,omitempty"`
+	MappingIssues  []string                        `json:"mappingIssues,omitempty"`
+	Closing        []*domain.ClosingItem           `json:"closing,omitempty"`
+	Consents       []*domain.Consent               `json:"consents,omitempty"`
+	Integration    *domain.Integration             `json:"integration,omitempty"`
+	Spend          []*domain.SpendEntry            `json:"spend,omitempty"`
+	Insiders       []*domain.InsiderEntry          `json:"insiders,omitempty"`
+	Facts          *domain.ClosingFacts            `json:"facts,omitempty"`
+	Filings        []*domain.Filing                `json:"filings,omitempty"`
+	Coverage       map[string]*domain.CoverageMark `json:"coverage,omitempty"`
 }
 
 type State struct {

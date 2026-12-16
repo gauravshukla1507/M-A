@@ -279,9 +279,11 @@ func (e *Engine) SaveRaid(dealID, rid, userID string, in RaidInput) (*domain.Rai
 }
 
 type Day1Input struct {
-	Done  *bool   `json:"done"`
-	Owner *string `json:"owner"`
-	Text  *string `json:"text"`
+	Done     *bool   `json:"done"`
+	Owner    *string `json:"owner"`
+	Text     *string `json:"text"`
+	Function *string `json:"function"`
+	Critical *bool   `json:"critical"`
 }
 
 // SaveDay1 creates (iid == "") or updates a Day-1 checklist item.
@@ -319,6 +321,16 @@ func (e *Engine) SaveDay1(dealID, iid, userID string, in Day1Input) error {
 		}
 		if in.Owner != nil {
 			it.Owner = strings.TrimSpace(*in.Owner)
+		}
+		if in.Function != nil {
+			if *in.Function != "" && !contains(day1Functions, *in.Function) {
+				err = fmt.Errorf("%w: function must be one of %s", ErrConflict, strings.Join(day1Functions, ", "))
+				return
+			}
+			it.Function = *in.Function
+		}
+		if in.Critical != nil {
+			it.Critical = *in.Critical
 		}
 		if in.Done != nil {
 			if *in.Done && it.Owner == "" {

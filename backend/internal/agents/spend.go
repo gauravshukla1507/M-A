@@ -46,12 +46,16 @@ func (e *Engine) callModel(dealID, purpose, system, prompt string, timeout time.
 		return "", false
 	}
 	if dealID != "" {
-		region := ""
+		region, sellerBlock := "", ""
 		e.S.Read(func(st *store.State) {
 			if d := st.Deal(dealID); d != nil {
 				region = d.Deal.Region
+				sellerBlock = sellerAIBlock(d.Deal)
 			}
 		})
+		if sellerBlock != "" {
+			return "", false // the seller's NDA does not allow AI tools on its information
+		}
 		if !modelAllowedForDeal(region) {
 			return "", false // a pinned deal's data never leaves its region
 		}

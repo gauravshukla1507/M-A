@@ -13,9 +13,11 @@ const (
 	DispCondition   = "condition"   // condition precedent to closing
 	DispIntegration = "integration" // fix it after close (integration action)
 	DispAccept      = "accept"      // accept the risk, no action
+	DispCovenant    = "covenant"    // pre-closing covenant: the seller fixes it before close
+	DispWalkAway    = "walk_away"   // fundamental: recommend not proceeding
 )
 
-var DispositionLevers = []string{DispPrice, DispEscrow, DispWarranty, DispCondition, DispIntegration, DispAccept}
+var DispositionLevers = []string{DispPrice, DispEscrow, DispWarranty, DispCondition, DispCovenant, DispIntegration, DispAccept, DispWalkAway}
 
 // Disposition records what a finding does to the deal. Proposing one opens a
 // gate; only a confirmed disposition flows into the closing list or the RAID log.
@@ -36,7 +38,7 @@ type Disposition struct {
 type ClosingItem struct {
 	ID        string    `json:"id"`
 	DealID    string    `json:"dealId"`
-	Kind      string    `json:"kind"` // price_adjustment | spa_protection | condition_precedent
+	Kind      string    `json:"kind"` // price_adjustment | spa_protection | condition_precedent | pre_closing_covenant
 	Text      string    `json:"text"`
 	FindingID string    `json:"findingId"`
 	Amount    float64   `json:"amount"`
@@ -103,6 +105,8 @@ type RaidItem struct {
 type Day1Item struct {
 	ID           string     `json:"id"`
 	Text         string     `json:"text"`
+	Function     string     `json:"function,omitempty"` // legal | treasury | finance | payroll_hr | it | comms | customers | suppliers | facilities (empty = it)
+	Critical     bool       `json:"critical,omitempty"` // part of the minimum viable Day 1: go/no-go needs it done
 	WorkstreamID string     `json:"workstreamId,omitempty"`
 	Owner        string     `json:"owner"`
 	Done         bool       `json:"done"`
@@ -145,6 +149,7 @@ type Integration struct {
 	TSAs   []*TSA                       `json:"tsas"`
 	Deps   []*Dependency                `json:"deps,omitempty"`
 	Pushes []*Push                      `json:"pushes,omitempty"`
+	GoNoGo []*GoNoGo                    `json:"goNoGo,omitempty"`
 }
 
 // Dependency says item From cannot finish until item To has. Items are

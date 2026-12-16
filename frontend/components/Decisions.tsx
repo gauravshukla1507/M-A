@@ -56,7 +56,7 @@ export function DispositionPanel({ f, onDone }: { f: Finding; onDone: () => void
   );
 }
 
-const kindText: Record<string, string> = { price_adjustment: "Price adjustment", spa_protection: "SPA protection", condition_precedent: "Condition precedent" };
+const kindText: Record<string, string> = { price_adjustment: "Price adjustment", spa_protection: "SPA protection", condition_precedent: "Condition precedent", pre_closing_covenant: "Pre-closing covenant" };
 const consentStatuses = ["not_requested", "requested", "received", "refused", "not_required"];
 
 /** The decision register: closing checklist from confirmed decisions plus the change-of-control consent tracker. */

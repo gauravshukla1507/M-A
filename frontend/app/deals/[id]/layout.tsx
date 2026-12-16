@@ -18,6 +18,7 @@ const tabs = [
   ["/findings", "Findings"],
   ["/value", "Value"],
   ["/blueprint", "Blueprint"],
+  ["/closing", "Closing"],
   ["/decisions", "Decisions"],
   ["/reports", "Reports"],
   ["/metrics", "Metrics"],

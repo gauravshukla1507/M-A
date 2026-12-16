@@ -119,6 +119,10 @@ func dispositionLabel(lever string) string {
 		return "integration action"
 	case domain.DispAccept:
 		return "accept the risk"
+	case domain.DispCovenant:
+		return "pre-closing covenant"
+	case domain.DispWalkAway:
+		return "walk away"
 	}
 	return lever
 }
@@ -137,8 +141,9 @@ func (e *Engine) applyDispositionLocked(st *store.State, d *store.DealData, g *d
 	}
 	disp.Status, disp.DecidedBy, disp.DecidedAt = "confirmed", u.Name, &now
 	switch disp.Lever {
-	case domain.DispPrice, domain.DispEscrow, domain.DispWarranty, domain.DispCondition:
-		kind := map[string]string{domain.DispPrice: "price_adjustment", domain.DispEscrow: "spa_protection", domain.DispWarranty: "spa_protection", domain.DispCondition: "condition_precedent"}[disp.Lever]
+	case domain.DispPrice, domain.DispEscrow, domain.DispWarranty, domain.DispCondition, domain.DispCovenant:
+		kind := map[string]string{domain.DispPrice: "price_adjustment", domain.DispEscrow: "spa_protection", domain.DispWarranty: "spa_protection",
+			domain.DispCondition: "condition_precedent", domain.DispCovenant: "pre_closing_covenant"}[disp.Lever]
 		item := &domain.ClosingItem{ID: st.NextID("CL"), DealID: d.Deal.ID, Kind: kind, FindingID: f.ID, Amount: disp.Amount, Status: "open", CreatedAt: now,
 			Text: fmt.Sprintf("%s: %s — %s", capitalize(dispositionLabel(disp.Lever)), f.Title, disp.Note)}
 		d.Closing = append(d.Closing, item)
@@ -153,6 +158,8 @@ func (e *Engine) applyDispositionLocked(st *store.State, d *store.DealData, g *d
 			FindingID: f.ID, WorkstreamID: workstreamFor(d, f.ID), CreatedBy: u.Name, CreatedAt: now, UpdatedAt: now}
 		in.Raid = append(in.Raid, item)
 		disp.LinkedID = item.ID
+	case domain.DispWalkAway:
+		e.S.EmitLocked(st, d.Deal.ID, "Human", "EscalationRaised", fmt.Sprintf("%s confirmed a walk-away recommendation on %s: %s", u.Name, f.ID, disp.Note), "", f.ID)
 	}
 	f.Lever = disp.Lever
 }

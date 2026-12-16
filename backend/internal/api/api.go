@@ -102,6 +102,7 @@ func (s *Server) Routes() http.Handler {
 	m.HandleFunc("POST /api/admin/reset", s.reset)
 	s.extRoutes(m)
 	s.execRoutes(m)
+	s.precloseRoutes(m)
 	s.complianceRoutes(m)
 	s.wholeDealRoutes(m)
 	s.platformRoutes(m)
@@ -525,7 +526,19 @@ func (s *Server) setStage(w http.ResponseWriter, r *http.Request) {
 			err = agents.ErrForbidden
 			return
 		}
+		switch body.Stage {
+		case domain.StageScreening, domain.StageDiligence, domain.StageSigning, domain.StageIntegration:
+		default:
+			err = fmt.Errorf("%w: stage must be Screening, Diligence, Signing or Integration", agents.ErrInvalid)
+			return
+		}
 		old := d.Deal.Stage
+		if body.Stage == domain.StageIntegration && old != domain.StageIntegration {
+			// moving to Integration means the deal has closed
+			if err = agents.CloseBlock(d); err != nil {
+				return
+			}
+		}
 		d.Deal.Stage = body.Stage
 		s.S.AuditLocked(st, u.Name, "user", "deal.stage", d.Deal.ID, string(body.Stage), fmt.Sprintf("%s → %s (human only)", old, body.Stage))
 	})

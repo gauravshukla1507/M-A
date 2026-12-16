@@ -95,6 +95,14 @@ func TestModelSpendIsMeteredAndTermsGateProduction(t *testing.T) {
 	if code, _, _ := v.do("PUT", "/api/admin/model-terms", "u-adm", terms); code != 200 {
 		t.Fatal("record terms")
 	}
+	// in production the deal also needs the seller's AI-use terms on record (FR-36)
+	seed.SetMandate(v.s, v.e, "orion", "u-dl")
+	if f.calls != before {
+		t.Fatal("production must not call the model before the seller's AI-use terms are recorded")
+	}
+	if code, _, _ := v.do("PUT", "/api/deals/orion/seller-ai", "u-dl", map[string]any{"restriction": "none", "documentRef": "NDA cl. 9 (silent on AI)"}); code != 200 {
+		t.Fatal("record seller AI terms")
+	}
 	seed.SetMandate(v.s, v.e, "orion", "u-dl")
 	if f.calls != before+1 {
 		t.Fatal("recorded terms should allow the model call")

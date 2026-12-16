@@ -79,6 +79,10 @@ type Deal struct {
 	// KeepPersonalData turns off personal-data redaction on ingest (for HR
 	// diligence that needs it); off by default.
 	KeepPersonalData bool `json:"keepPersonalData"`
+	// SellerAI records the NDA's terms on AI use; model calls obey it (FR-36).
+	SellerAI *SellerAITerms `json:"sellerAi,omitempty"`
+	// LongStopDate is the SPA outside date (YYYY-MM-DD) the clearance plan is checked against.
+	LongStopDate string `json:"longStopDate,omitempty"`
 }
 
 type Budget struct {
